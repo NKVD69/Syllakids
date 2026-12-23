@@ -6,6 +6,7 @@ import {
 import { jouer } from "./audio";
 import { useCompte } from "./compte";
 import { consigne } from "./contenu";
+import { oublierReprise } from "./reprise";
 import { ajouterTemps, fusionner, normaliser, type Progression } from "./progression";
 import { jour, noterItem, type BilanSeance } from "./revisions";
 import { ajouterProduction, effacerProductions, marquerEnvoyee, productionsDe, purgerProductions, versBase64, type Production } from "./productions";
@@ -57,8 +58,8 @@ interface Contexte {
   dire: (id: string, son?: string, nombre?: number) => Promise<void>;
   /** Enregistre le résultat d'un item lu ou écrit : révisions espacées et bilan de la séance. */
   noter: (unite: string, item: string, reussi: boolean) => void;
-  /** Remet à zéro le bilan de la séance qui commence. */
-  debutSeance: () => void;
+  /** Remet à zéro le bilan de la séance qui commence, ou reprend celui d'une séance interrompue. */
+  debutSeance: (bilan?: BilanSeance) => void;
   bilanSeance: () => BilanSeance;
   /** Rejoue la dernière consigne. */
   redire: () => Promise<void>;
@@ -261,6 +262,7 @@ export function FournisseurSyllakids({ children }: { children: ReactNode }) {
     (id: string) => {
       majAppareil((a) => ({ ...a, profils: a.profils.filter((x) => x.id !== id) }));
       oublierProgression(id);
+      oublierReprise(id);
       void effacerProductions(id);
       if (actifRef.current === id) choisirProfil(null);
     },
@@ -327,8 +329,8 @@ export function FournisseurSyllakids({ children }: { children: ReactNode }) {
     },
     [modifier],
   );
-  const debutSeance = useCallback(() => {
-    bilan.current = { essais: 0, reussites: 0 };
+  const debutSeance = useCallback((repris?: BilanSeance) => {
+    bilan.current = repris ?? { essais: 0, reussites: 0 };
   }, []);
   const bilanSeance = useCallback(() => bilan.current, []);
 

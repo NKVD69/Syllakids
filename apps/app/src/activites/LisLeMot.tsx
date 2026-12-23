@@ -27,9 +27,9 @@ export function LisLeMot({ f, profil, onFini, avancer }: PropsActivite) {
   if (!mot) return null;
 
   return (
-    <div className="scene">
-      <Mot texte={mot.texte} segments={mot.segments} syllabes={mot.syllabes} taille={mot.texte.length > 6 ? "13vmin" : "17vmin"} />
-      <div className="actions">
+    <div className="scene avec-coin">
+      <Mot texte={mot.texte} segments={mot.segments} syllabes={mot.syllabes} taille={mot.texte.length > 6 ? "13vmin" : "17vmin"} seul />
+      <div className="actions coin">
         <BoutonRond nom="Vérifier en écoutant" variante={verifie ? undefined : "actif"} onClick={async () => { await jouer(mot.id, { texte: mot.texte }); setVerifie(true); }}><HautParleur /></BoutonRond>
         <BoutonRond
           nom="Mot suivant"

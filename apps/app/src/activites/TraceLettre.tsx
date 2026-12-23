@@ -3,8 +3,10 @@ import { BoutonRond } from "../composants/BoutonRond";
 import { Coche, Gomme } from "../composants/Icones";
 import { ENCOURAGEMENTS, TRACES, consigne } from "../contenu";
 import { useSyllakids } from "../contexte";
+import { useEcran } from "../ecran";
 import { evaluer, SOUPLESSE, type Etape, type Point, type Trait } from "../trace/evaluer";
 import { auHasard, pause, type PropsActivite, useAvancement } from "./commun";
+import { contact, estUnTrait } from "../trace/contact";
 import { dessinerReglure, pointDepart, positionsNumeros, repereCase, repereLigne, tracerChemin, versModele, type Repere } from "../trace/dessin";
 
 type Phase = "observer" | Etape;
@@ -54,11 +56,11 @@ export function TraceLettre({ f, profil, onFini, avancer: signalerAvancement }: 
   const enCours = useRef<Point[] | null>(null);
   const caseRef = useRef(0);
   caseRef.current = iCase;
-  const stylet = useRef(false);
   const essais = useRef(0);
   const minuteur = useRef<number | undefined>(undefined);
   const animation = useRef(Infinity);
   const occupe = useRef(false);
+  const { largeur: largeurEcran, hauteur: hauteurEcran, paysage } = useEcran();
 
   const dessiner = useCallback(() => {
     const c = canevas.current;
@@ -125,24 +127,21 @@ export function TraceLettre({ f, profil, onFini, avancer: signalerAvancement }: 
 
   // dimensionner le canevas : une ligne de n lettres
   useEffect(() => {
-    const ajuster = () => {
-      const b = boite.current, c = canevas.current;
-      if (!b || !c) return;
-      const largeur = Math.min(b.clientWidth, 1000);
-      const l0 = repereLigne(largeur, 10_000, n);
-      const sMax = Math.max(0.4, (window.innerHeight - 280) / 200);
-      const s = Math.min(l0.s, sMax);
-      const hauteur = Math.max(170, Math.round(100 * s * 1.95));
-      const dpr = window.devicePixelRatio || 1;
-      c.width = largeur * dpr; c.height = hauteur * dpr;
-      c.style.width = `${largeur}px`; c.style.height = `${hauteur}px`;
-      ligne.current = repereLigne(largeur, hauteur, n);
-      dessiner();
-    };
-    ajuster();
-    window.addEventListener("resize", ajuster);
-    return () => window.removeEventListener("resize", ajuster);
-  }, [dessiner, n]);
+    const b = boite.current, c = canevas.current;
+    if (!b || !c) return;
+    const largeur = Math.min(b.clientWidth, paysage ? 1200 : 1000);
+    const l0 = repereLigne(largeur, 10_000, n);
+    const sMax = Math.max(0.4, (hauteurEcran - 280) / 200);
+    const s = Math.min(l0.s, sMax);
+    const hauteur = Math.max(170, Math.round(100 * s * 1.95));
+    const dpr = window.devicePixelRatio || 1;
+    c.width = largeur * dpr; c.height = hauteur * dpr;
+    c.style.width = `${largeur}px`; c.style.height = `${hauteur}px`;
+    ligne.current = repereLigne(largeur, hauteur, n);
+    dessiner();
+  }, [dessiner, n, largeurEcran, hauteurEcran, paysage]);
+
+  useEffect(() => () => { clearTimeout(minuteur.current); contact.oublier(); }, []);
 
   // consigne et animation de chaque étape
   useEffect(() => {
@@ -231,7 +230,7 @@ export function TraceLettre({ f, profil, onFini, avancer: signalerAvancement }: 
 
   const r = repereCase(ligne.current, Math.min(iCase, n - 1));
   return (
-    <div className="scene" style={{ gap: 10, paddingTop: 12, paddingBottom: 12 }}>
+    <div className="scene avec-coin tracer">
       <div ref={boite} style={{ width: "100%", display: "grid", placeItems: "center" }}>
         <canvas
           ref={canevas}
@@ -243,22 +242,29 @@ export function TraceLettre({ f, profil, onFini, avancer: signalerAvancement }: 
           data-y0={r.y0}
           onPointerDown={(e) => {
             if (phase === "observer" || occupe.current || caseRef.current >= n) return;
-            if (e.pointerType === "pen") stylet.current = true;
-            if (stylet.current && e.pointerType === "touch") return; // rejet de la paume
+            if (!contact.poser(e)) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             clearTimeout(minuteur.current);
             enCours.current = position(e);
             dessiner();
           }}
           onPointerMove={(e) => {
-            if (!enCours.current) return;
+            if (!contact.bouger(e) || !enCours.current) return;
             enCours.current.push(...position(e));
             dessiner();
           }}
-          onPointerUp={() => {
-            if (!enCours.current) return;
-            traits.current.push(enCours.current);
+          onPointerCancel={(e) => {
+            // geste repris par le système : le trait inachevé ne compte pas
+            if (!contact.lever(e)) return;
             enCours.current = null;
+            dessiner();
+          }}
+          onPointerUp={(e) => {
+            const ecrivait = contact.lever(e);
+            if (!ecrivait || !enCours.current) return;
+            const trait = enCours.current;
+            enCours.current = null;
+            if (estUnTrait(trait)) traits.current.push(trait);
             dessiner();
             if (traits.current.length >= modele.length) {
               minuteur.current = window.setTimeout(verifier, 700);
@@ -267,7 +273,7 @@ export function TraceLettre({ f, profil, onFini, avancer: signalerAvancement }: 
         />
       </div>
       <p className="message" aria-live="polite">{message}</p>
-      <div className="actions">
+      <div className="actions coin">
         <BoutonRond nom="Effacer" onClick={() => { traits.current = []; dessiner(); }} desactive={phase === "observer"}><Gomme /></BoutonRond>
         <BoutonRond nom="J'ai fini" variante="principal" onClick={verifier} desactive={phase === "observer"}><Coche /></BoutonRond>
       </div>

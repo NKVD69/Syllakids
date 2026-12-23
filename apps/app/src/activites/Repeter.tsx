@@ -33,9 +33,9 @@ function SansMicro({ onFini }: { onFini: () => void }) {
     void dire("CON-MIC-06");
   }, [dire]);
   return (
-    <div className="scene">
+    <div className="scene avec-coin">
       <span className="fin" style={{ color: "var(--muette)" }} aria-hidden><Micro /></span>
-      <BoutonRond nom="Passer cette activité" variante="principal" onClick={onFini}><Fleche /></BoutonRond>
+      <BoutonRond nom="Passer cette activité" variante="principal coin" onClick={onFini}><Fleche /></BoutonRond>
     </div>
   );
 }
@@ -98,8 +98,8 @@ export function Echo({ f, profil, onFini, avancer }: PropsActivite) {
   }
 
   return (
-    <div className="scene">
-      <Mot texte={item.texte} taille="18vmin" pluriel={false} />
+    <div className="scene reponses">
+      <Mot texte={item.texte} taille="18vmin" seul pluriel={false} />
       {etape === "enregistre" && <div className="niveau" aria-hidden><span style={{ width: `${Math.round(niveau * 100)}%` }} /></div>}
       {etape === "juge" ? (
         <div className="actions">
@@ -178,12 +178,12 @@ export function SonQuiDure({ f, profil, onFini, avancer }: PropsActivite) {
   if (flux === null) return <SansMicro onFini={onFini} />;
 
   return (
-    <div className="scene">
-      <span className="lettres" style={{ fontSize: "26vmin", color: "var(--bleu)" }}>{lettre}</span>
+    <div className="scene avec-coin">
+      <span className="lettres" style={{ fontSize: "calc(26vmin * var(--agrandi, 1))", color: "var(--bleu)" }}>{lettre}</span>
       <div className="jauge" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progres * 100)}>
         <span style={{ width: `${progres * 100}%` }} />
       </div>
-      <div className="actions">
+      <div className="actions coin">
         <BoutonRond nom="Écouter comment faire" onClick={() => void dire("CON-R2-AIDE")}><HautParleur /></BoutonRond>
         {passer && <BoutonRond nom="Continuer" variante="principal" onClick={onFini}><Fleche /></BoutonRond>}
       </div>

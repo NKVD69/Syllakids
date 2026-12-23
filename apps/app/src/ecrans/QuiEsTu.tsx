@@ -2,13 +2,14 @@
  * Choix du profil quand plusieurs enfants utilisent l'appareil :
  * l'enfant touche son image ; sur la tablette de la classe, il touche ensuite ses 3 images secrètes.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { naviguer } from "../App";
 import type { ProfilEnfant } from "../appareil";
 import { Avatar, IMAGES_SECRETES } from "../composants/Avatars";
 import { BoutonRond } from "../composants/BoutonRond";
 import { Cadenas, Engrenage, Maison } from "../composants/Icones";
 import { useSyllakids } from "../contexte";
+import { grilleClasse } from "../ecran";
 
 function ImagesSecretes({ profil, onRetour }: { profil: ProfilEnfant; onRetour: () => void }) {
   const { choisirProfil, dire } = useSyllakids();
@@ -33,7 +34,7 @@ function ImagesSecretes({ profil, onRetour }: { profil: ProfilEnfant; onRetour: 
   };
 
   return (
-    <div className="scene">
+    <div className="scene secret">
       <Avatar id={profil.avatar} taille="13vmin" />
       <div className="points-secrets" aria-label={`${touchees.length} images touchées sur 3`}>
         {[0, 1, 2].map((k) => <span key={k} className={k < touchees.length ? "plein" : ""} />)}
@@ -54,6 +55,7 @@ export function QuiEsTu() {
   const { appareil, choisirProfil, dire } = useSyllakids();
   const [choisi, setChoisi] = useState<ProfilEnfant | null>(null);
   const classe = appareil.mode === "classe";
+  const { colonnes, lignes } = grilleClasse(appareil.profils.length);
 
   useEffect(() => {
     if (!choisi) void dire("CON-GEN-02");
@@ -72,8 +74,8 @@ export function QuiEsTu() {
         {choisi ? (
           <ImagesSecretes profil={choisi} onRetour={() => setChoisi(null)} />
         ) : (
-          <div className="scene">
-            <ul className="choix-profils" aria-label="Qui es-tu ?">
+          <div className="scene enfants">
+            <ul className="choix-profils" style={{ "--colonnes": colonnes, "--lignes": lignes } as CSSProperties} aria-label="Qui es-tu ?">
               {appareil.profils.map((p) => (
                 <li key={p.id}>
                   <button

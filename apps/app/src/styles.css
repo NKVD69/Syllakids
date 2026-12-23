@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; }
 .avancement span.fait { background: var(--vert); border-color: var(--vert); }
 /* l'activité en cours s'allonge et se remplit au fil des exercices */
 .avancement span.encours { width: 64px; border-color: var(--vert); background: var(--papier); }
-.avancement span.encours i { display: block; height: 100%; background: var(--vert); transition: width 0.4s ease; }
+.avancement span.encours i { display: block; height: 100%; width: var(--fait, 0%); background: var(--vert); transition: width 0.4s ease, height 0.4s ease; }
 @media (max-width: 600px) { .avancement { gap: 5px; } .avancement span { width: 10px; height: 10px; } .avancement span.encours { width: 40px; } }
 
 .bouton-rond {
@@ -170,10 +170,13 @@ button { font: inherit; color: inherit; }
   font-family: var(--police); font-weight: 700; line-height: 1;
   display: inline-grid; place-items: center; cursor: pointer; touch-action: none;
 }
+.une-lettre { font-size: 28vmin; }
 .tuile.ecoutee { border-color: var(--vert); }
 .grille { display: grid; gap: 18px; }
+.tableau { grid-template-columns: repeat(var(--colonnes), auto); gap: 2.4vmin 5vmin; }
 
 /* Tracé */
+.scene.tracer { gap: 10px; padding-top: 12px; padding-bottom: 12px; }
 .zone-trace { touch-action: none; border-radius: 12px; box-shadow: 0 0 0 2px var(--ligne-forte) inset; }
 
 .message { margin: 0; min-height: 1.4em; font-size: 18px; text-align: center; color: var(--trait-ui); max-width: 40ch; }
@@ -345,3 +348,71 @@ details.changer-avatar summary { cursor: pointer; display: flex; align-items: ce
 .images-choix button img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .images-choix button.juste { border-color: var(--vert); }
 .images-choix button.faux { border-color: var(--rouge); opacity: .6; }
+
+/* Quitter la séance : deux grandes images, la page reste visible derrière */
+.quitter { border: 3px solid var(--trait-ui); border-radius: 32px; padding: 40px 48px; background: var(--papier); }
+.quitter[open] { display: flex; gap: 48px; }
+.quitter::backdrop { background: rgb(74 88 120 / 0.45); }
+@media (max-width: 600px) { .quitter { padding: 28px 24px; } .quitter[open] { gap: 24px; } }
+
+/*
+ * Tablette à l'horizontale (même condition que PAYSAGE dans ecran.ts) :
+ * la navigation passe dans la marge du cahier, le bouton vert (.coin) est toujours en bas à droite, le contenu grandit.
+ * Les boutons principaux font 118 px, soit 2 cm sur une tablette de 10 pouces.
+ */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 480px) {
+  :root { --gouttiere: clamp(80px, 7.5vw, 96px); --zone-coin: 146px; }
+
+  .barre.marge {
+    position: fixed; inset: 0 auto 0 0; z-index: 1;
+    width: calc(var(--gouttiere) + env(safe-area-inset-left)); padding: 14px 0 20px env(safe-area-inset-left);
+    flex-direction: column; border-bottom: 0; border-right: 2px solid var(--marge);
+  }
+  .barre.marge .avancement { flex-direction: column; }
+  .barre.marge .avancement span.encours { width: 14px; height: 64px; }
+  .barre.marge .avancement span.encours i { width: 100%; height: var(--fait, 0%); }
+  .cahier.page { margin-left: calc(var(--gouttiere) + env(safe-area-inset-left)); background-image: none; }
+
+  .page .scene { --agrandi: 1.35; padding: 16px 14px; min-width: 0; }
+  .page .scene.reponses { --agrandi: 1.2; }
+  /* une lettre seule : aussi grande que la hauteur le permet, réglure comprise */
+  .page .une-lettre { font-size: min(38vmin, calc((100dvh - 170px) / (var(--cap) * 8 / 3))); }
+  .page .scene.avec-coin { padding-bottom: var(--zone-coin); }
+  .coin { position: absolute; right: calc(24px + env(safe-area-inset-right)); bottom: 20px; }
+  .bouton-rond.principal.coin, .coin .bouton-rond.principal, .bouton-rond.ecouter { --zone-toucher: 118px; }
+  .bouton-rond.grand { --zone-toucher: 22vmin; }
+  .message { max-width: 80ch; }
+
+  .phrase { max-width: 100%; }
+  .phrase.regle { padding-inline: 0.15em; }
+  .tableau { grid-template-columns: repeat(var(--colonnes), minmax(0, 38vmin)); grid-auto-rows: 30vmin; gap: 0; place-items: center; width: 100%; justify-content: center; }
+  .case { width: 26vmin; height: 20vmin; }
+  .carte { width: 32vmin; height: 32vmin; }
+  .images-choix button { width: 33vmin; height: 33vmin; }
+  .chrono { width: 100%; gap: 2vmin; }
+  /* en grands textes, les 4 syllabes tiennent sur une rangée et les 12 mots sur la page */
+  .grand-texte .etiquettes { gap: 1.4vmin; }
+  .grand-texte .etiquette { padding: 1vmin 0.6vmin; }
+  .grand-texte .etiquette .regle { padding-inline: 0.12em; }
+  .dys.grand-texte .chrono { --echelle-texte: 1; }
+  .emplacement { min-width: 18vmin; height: 20vmin; }
+
+  /* Chemin : rangées de 5, complètes à 5 ans (10 étapes) comme à 6 ans (15 étapes) */
+  .chemin { grid-template-columns: repeat(5, min(calc((100vw - 96px - 16vw) / 5), calc((100dvh - 90px - 11vh) / 3))); justify-content: center; gap: 3vh 4vw; max-width: none; padding: 3vh 16px 2vh 64px; }
+  .etape { font-size: 9vmin; }
+  .etape.voyelles { font-size: 4.6vmin; }
+
+  /* Choix de l'enfant : toute la classe à l'écran */
+  .scene.enfants { padding-block: 12px; }
+  .choix-profils { grid-template-columns: repeat(var(--colonnes), minmax(0, max(26vmin, 130px))); gap: 12px 1vmin; width: 100%; }
+  .choix-profils button > :first-child { width: min(100%, 26vmin, calc((100dvh - 130px) / var(--lignes) - 56px)) !important; height: auto !important; }
+  .choix-profils .prenom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .choix-profils button { padding: 4px; gap: 2px; }
+
+  /* Images secrètes : l'enfant à gauche, les images à droite */
+  .scene.secret { display: grid; grid-template-columns: 1fr 1.4fr; grid-template-rows: 1fr auto auto 1fr; place-items: center; gap: 16px; padding-block: 16px; }
+  .secret > :first-child { grid-area: 2 / 1; width: 26vmin; height: 26vmin; }
+  .secret .points-secrets { grid-area: 3 / 1; }
+  .secret .grille-secrete { grid-area: 1 / 2 / 5 / 3; width: min(72vmin, 640px); }
+  .secret > .bouton-rond { grid-area: 4 / 1; }
+}

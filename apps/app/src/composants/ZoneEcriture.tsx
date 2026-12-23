@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { calculerRepere, dessinerReglure, tracerChemin, versModele, type Repere } from "../trace/dessin";
+import { contact, estUnTrait } from "../trace/contact";
 import type { Point, Trait } from "../trace/evaluer";
 
 export interface PoigneeEcriture {
@@ -22,7 +23,6 @@ export function ZoneEcriture({ largeur, hauteur, fantome, etat, nom, ref }: Prop
   const canevas = useRef<HTMLCanvasElement>(null);
   const traits = useRef<Point[][]>([]);
   const enCours = useRef<Point[] | null>(null);
-  const stylet = useRef(false);
   const repere = useRef<Repere>(calculerRepere(largeur, hauteur));
 
   const dessiner = useCallback(() => {
@@ -56,6 +56,8 @@ export function ZoneEcriture({ largeur, hauteur, fantome, etat, nom, ref }: Prop
     dessiner();
   }, [largeur, hauteur, dessiner]);
 
+  useEffect(() => () => contact.oublier(), []);
+
   useImperativeHandle(ref, () => ({
     traits: () => traits.current,
     effacer: () => {
@@ -77,20 +79,26 @@ export function ZoneEcriture({ largeur, hauteur, fantome, etat, nom, ref }: Prop
       style={{ width: largeur, height: hauteur }}
       aria-label={nom}
       onPointerDown={(e) => {
-        if (e.pointerType === "pen") stylet.current = true;
-        if (stylet.current && e.pointerType === "touch") return;
+        if (!contact.poser(e)) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         enCours.current = points(e);
         dessiner();
       }}
       onPointerMove={(e) => {
-        if (!enCours.current) return;
+        if (!contact.bouger(e) || !enCours.current) return;
         enCours.current.push(...points(e));
         dessiner();
       }}
-      onPointerUp={() => {
-        if (!enCours.current) return;
-        traits.current.push(enCours.current);
+      onPointerUp={(e) => {
+        const ecrivait = contact.lever(e);
+        if (!ecrivait || !enCours.current) return;
+        if (estUnTrait(enCours.current)) traits.current.push(enCours.current);
+        enCours.current = null;
+        dessiner();
+      }}
+      onPointerCancel={(e) => {
+        // geste repris par le système : le trait inachevé ne compte pas
+        if (!contact.lever(e)) return;
         enCours.current = null;
         dessiner();
       }}

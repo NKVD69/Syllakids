@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { naviguer } from "../App";
 import { BoutonRond } from "../composants/BoutonRond";
 import { Etoile, Fleche, Maison, Oreille } from "../composants/Icones";
+import { QuitterSeance } from "../composants/QuitterSeance";
+import { useEcranAllume } from "../ecran";
+import { garderReprise, lireReprise, oublierReprise, positionReprise } from "../reprise";
 import { UNITES, unite } from "../contenu";
 import { estMaitrisee, itemsDus, jour } from "../revisions";
 import { deroule, nombreSeances } from "../seances";
@@ -9,7 +12,7 @@ import { useSyllakids } from "../contexte";
 
 export function EcranUnite({ id }: { id: string }) {
   const f = unite(id);
-  const { progression, modifier, dire, redire, debutSeance, bilanSeance, compterTemps, synchroniserMaintenant } = useSyllakids();
+  const { profil: enfant, progression, modifier, dire, redire, debutSeance, bilanSeance, compterTemps, synchroniserMaintenant } = useSyllakids();
   const profil = progression.reglages.profil;
   const total = f ? nombreSeances(f) : 1;
   const faites = progression.seances[id] ?? (progression.terminees.includes(id) ? total : 0);
@@ -19,8 +22,12 @@ export function EcranUnite({ id }: { id: string }) {
   const revision = useRef(itemsDus(progression.items, jour(), { exclureUnite: id }).length > 0).current;
   const micro = useRef(progression.reglages.micro !== false).current;
   const etapes = useMemo(() => (f ? deroule(f, profil, seance, revision, micro) : []), [f, profil, seance, revision, micro]);
-  useEffect(() => debutSeance(), [debutSeance]);
-  const [i, setI] = useState(0);
+  // séance interrompue plus tôt dans la journée : elle reprend à l'activité en cours
+  const idEnfant = enfant?.id ?? "";
+  const reprise = useRef(lireReprise(idEnfant)).current;
+  const depart = useRef(positionReprise(reprise, id, seance, jour(), etapes.map((e) => e.code))).current;
+  const [i, setI] = useState(depart);
+  useEffect(() => debutSeance(depart > 0 ? reprise?.bilan : undefined), [debutSeance, depart, reprise]);
 
   // avancement à l'intérieur de l'activité en cours (0 à 1), remis à zéro à chaque activité
   const [fraction, setFraction] = useState(0);
@@ -30,6 +37,37 @@ export function EcranUnite({ id }: { id: string }) {
   }, []);
 
   const fini = i >= etapes.length;
+
+  useEcranAllume(!fini);
+
+  // l'activité en cours est notée dès son début : quoi qu'il arrive, l'enfant la retrouvera
+  useEffect(() => {
+    if (etapes.length === 0) return;
+    if (fini) oublierReprise(idEnfant);
+    else if (i > 0) garderReprise(idEnfant, { unite: id, seance, code: etapes[i]!.code, bilan: { ...bilanSeance() }, jour: jour() });
+  }, [i, fini, etapes, id, seance, idEnfant, bilanSeance]);
+
+  // geste « retour » d'Android : une entrée de plus dans l'historique le retient, le temps de demander à l'enfant
+  const [quitter, setQuitter] = useState(false);
+  const finiRef = useRef(fini);
+  finiRef.current = fini;
+  useEffect(() => {
+    const retenir = () => {
+      if (!window.history.state?.seance) window.history.pushState({ seance: true }, "");
+    };
+    retenir();
+    const retour = () => {
+      if (!window.location.hash.startsWith("#/unite/")) return; // l'enfant est déjà parti
+      if (finiRef.current) naviguer("#/");
+      else setQuitter(true);
+    };
+    window.addEventListener("popstate", retour);
+    return () => window.removeEventListener("popstate", retour);
+  }, []);
+  const rester = () => {
+    setQuitter(false);
+    if (!window.history.state?.seance) window.history.pushState({ seance: true }, "");
+  };
 
   // temps de lecture : compté par tranches de 15 secondes tant que l'écran est visible
   useEffect(() => {
@@ -70,8 +108,8 @@ export function EcranUnite({ id }: { id: string }) {
 
   return (
     <>
-      <header className="barre">
-        <BoutonRond nom="Revenir au chemin" variante="petit" onClick={() => naviguer("#/")}><Maison /></BoutonRond>
+      <header className="barre marge">
+        <BoutonRond nom="Revenir au chemin" variante="petit" onClick={() => (fini ? naviguer("#/") : setQuitter(true))}><Maison /></BoutonRond>
         <BoutonRond nom="Réécouter la consigne" variante="petit" onClick={() => void redire()}><Oreille /></BoutonRond>
         <span className="espace" />
         <div
@@ -84,21 +122,22 @@ export function EcranUnite({ id }: { id: string }) {
         >
           {etapes.map((e, k) => (
             <span key={k} className={k < i || fini ? "fait" : k === i ? "encours" : ""}>
-              {k === i && !fini && <i style={{ width: `${Math.round(fraction * 100)}%` }} />}
+              {k === i && !fini && <i style={{ "--fait": `${Math.round(fraction * 100)}%` } as CSSProperties} />}
             </span>
           ))}
         </div>
       </header>
-      <main className="cahier" style={{ flex: 1, display: "flex" }}>
+      <main className="cahier page" style={{ flex: 1, display: "flex" }}>
         {Courante ? (
           <Courante key={i} f={f} profil={profil} onFini={suivante} avancer={setFraction} />
         ) : (
-          <div className="scene">
+          <div className="scene avec-coin">
             <span className="fin" aria-hidden style={revoir ? { color: "var(--bleu)" } : undefined}><Etoile /></span>
-            <BoutonRond nom="Revenir au chemin" variante="principal" onClick={() => naviguer("#/")}><Fleche /></BoutonRond>
+            <BoutonRond nom="Revenir au chemin" variante="principal coin" onClick={() => naviguer("#/")}><Fleche /></BoutonRond>
           </div>
         )}
       </main>
+      {quitter && <QuitterSeance onPartir={() => naviguer("#/")} onRester={rester} />}
     </>
   );
 }

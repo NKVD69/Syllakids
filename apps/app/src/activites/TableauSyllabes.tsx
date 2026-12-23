@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { jouer } from "../audio";
 import { Mot } from "../composants/Mot";
 import { syllabesDe } from "../contenu";
@@ -44,7 +44,7 @@ export function TableauSyllabes({ f, profil, onFini, avancer }: PropsActivite) {
   const colonnes = ordre.length % 3 === 0 ? 3 : 5;
   return (
     <div className="scene">
-      <div className="grille" style={{ gridTemplateColumns: `repeat(${colonnes}, auto)`, gap: "2.4vmin 5vmin" }}>
+      <div className="grille tableau" style={{ "--colonnes": colonnes } as CSSProperties}>
         {ordre.map((s, k) => (
           <button
             key={`${tour}-${s.id}`}

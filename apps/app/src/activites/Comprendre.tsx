@@ -154,7 +154,7 @@ export function ChronoLecture({ onFini, avancer }: PropsActivite) {
   }
 
   return (
-    <div className="scene" style={{ gap: 16 }}>
+    <div className={`scene ${score === null ? "" : "avec-coin"}`} style={{ gap: 16 }}>
       <div className="jauge" aria-label={`${reste} secondes`}><span style={{ width: `${(reste / 60) * 100}%` }} /></div>
       {score === null ? (
         <div className="chrono">
@@ -167,7 +167,7 @@ export function ChronoLecture({ onFini, avancer }: PropsActivite) {
       ) : (
         <>
           <span className="lettres" style={{ fontSize: "24vmin", color: "var(--vert)" }} aria-label={`${score} mots lus`}>{score}</span>
-          <BoutonRond nom="Continuer" variante="principal" onClick={onFini}><Fleche /></BoutonRond>
+          <BoutonRond nom="Continuer" variante="principal coin" onClick={onFini}><Fleche /></BoutonRond>
         </>
       )}
     </div>
@@ -227,7 +227,7 @@ export function Revision({ f, onFini, avancer }: PropsActivite) {
   if (courant.item.type === "syllabe") {
     return (
       <div className="scene">
-        <BoutonRond nom="Réécouter" onClick={() => void jouer(courant.item.id, { texte: courant.item.texte })}><HautParleur /></BoutonRond>
+        <BoutonRond nom="Réécouter" variante="ecouter" onClick={() => void jouer(courant.item.id, { texte: courant.item.texte })}><HautParleur /></BoutonRond>
         <div className="etiquettes">
           {choix.map((s) => (
             <button
@@ -249,11 +249,11 @@ export function Revision({ f, onFini, avancer }: PropsActivite) {
 
   // mot, mot inventé ou phrase : lecture à voix haute, vérification par l'écoute, auto-évaluation
   return (
-    <div className="scene">
+    <div className="scene reponses">
       {courant.item.type === "phrase" ? (
         <div className="phrase lettres regle" style={{ fontSize: "calc(8vmin * var(--echelle-texte, 1))" }}>{motsDePhrase(courant.item.texte).map((m, k) => <Mot key={k} texte={m} taille="1em" regle={false} />)}</div>
       ) : (
-        <Mot texte={courant.item.texte} taille="15vmin" />
+        <Mot texte={courant.item.texte} taille="15vmin" seul />
       )}
       {!ecoute ? (
         <BoutonRond nom="Vérifier en écoutant" variante="actif" onClick={async () => { await jouer(courant.item.id, { texte: courant.item.texte }); setEcoute(true); }}><HautParleur /></BoutonRond>

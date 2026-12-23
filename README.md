@@ -13,6 +13,7 @@ npm test             # tests : déchiffrabilité, contenus, évaluation du trac�
 npm run build        # version installable (PWA) dans apps/app/dist
 npm run contenu:generer   # régénère content/unites/*.json depuis content/sources/listes.json
 npm run parcours -- U07 0 6ans essai   # joue une séance automatiquement (après build + preview)
+npm run parcours:tablette   # vérifie l'affichage et les gestes sur tablette horizontale (après build + preview)
 npm run serveur:local     # base locale (même SQL que Supabase) pour essayer comptes et synchronisation
 npm run parcours:adulte   # parcours classe + maison (serveur local + build avec VITE_SERVEUR_LOCAL)
 ```

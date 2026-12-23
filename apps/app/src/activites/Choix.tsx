@@ -77,7 +77,7 @@ export function QuelleSyllabe({ f, profil, onFini, avancer }: PropsActivite) {
 
   return (
     <div className="scene">
-      <BoutonRond nom="Réécouter la syllabe" onClick={() => void direCible()}><HautParleur /></BoutonRond>
+      <BoutonRond nom="Réécouter la syllabe" variante="ecouter" onClick={() => void direCible()}><HautParleur /></BoutonRond>
       <div className="etiquettes">
         {tour.choix.map((s) => (
           <button key={`${i}-${s.id}`} type="button" className={`etiquette ${etat[s.id] ?? ""}`} onClick={() => choisir(s)} aria-label={s.texte}>
@@ -127,8 +127,8 @@ export function VraiOuInvente({ f, profil, onFini, avancer }: PropsActivite) {
   }
 
   return (
-    <div className="scene">
-      <Mot texte={item.texte} segments={item.segments} syllabes={item.syllabes} taille="15vmin" />
+    <div className="scene reponses">
+      <Mot texte={item.texte} segments={item.segments} syllabes={item.syllabes} taille="15vmin" seul />
       <div className="actions" style={{ gap: "10vmin" }}>
         <BoutonRond nom="C'est un vrai mot" variante="oui grand" onClick={() => repondre(true)}><Pouce /></BoutonRond>
         <BoutonRond nom="C'est un mot inventé" variante="grand" onClick={() => repondre(false)}><Interrogation /></BoutonRond>

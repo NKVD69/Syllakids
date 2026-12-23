@@ -45,7 +45,7 @@ export function Glissade({ f, profil, onFini, avancer }: PropsActivite) {
   return (
     <div className="scene">
       {colle ? (
-        <span className="lettres syllabe arc c0 regle" style={{ fontSize: "24vmin" }}>{consonne + voyelle}</span>
+        <span className="lettres syllabe arc c0 regle" style={{ fontSize: "calc(24vmin * var(--agrandi, 1))" }}>{consonne + voyelle}</span>
       ) : (
         <div className="piste">
           <div
@@ -53,7 +53,7 @@ export function Glissade({ f, profil, onFini, avancer }: PropsActivite) {
             className="tuile mobile"
             role="button"
             aria-label={`Lettre ${consonne}, à faire glisser`}
-            style={{ fontSize: "20vmin", color: "var(--bleu)", transform: `translate(${decalage.x}px, ${decalage.y}px)` }}
+            style={{ fontSize: "calc(20vmin * var(--agrandi, 1))", color: "var(--bleu)", transform: `translate(${decalage.x}px, ${decalage.y}px)` }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               depart.current = { x: e.clientX - decalage.x, y: e.clientY - decalage.y };
@@ -64,7 +64,7 @@ export function Glissade({ f, profil, onFini, avancer }: PropsActivite) {
             onPointerUp={lacher}
             onPointerCancel={() => { depart.current = null; setDecalage({ x: 0, y: 0 }); }}
           >{consonne}</div>
-          <div ref={refVoyelle} className="tuile" style={{ fontSize: "20vmin", color: "var(--rouge)" }}>{voyelle}</div>
+          <div ref={refVoyelle} className="tuile" style={{ fontSize: "calc(20vmin * var(--agrandi, 1))", color: "var(--rouge)" }}>{voyelle}</div>
         </div>
       )}
     </div>

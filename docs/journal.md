@@ -1,5 +1,16 @@
 # Journal des sessions
 
+## Session 8 — 23 décembre 2026
+
+Tablette à l'horizontale :
+
+- Corrections : paume pendant le tracé, reprise d'une séance interrompue et confirmation avant de quitter, oreille barrée pour « je n'entends pas », mots longs réduits pour tenir à l'écran (mode Dys et grands textes), classe jusqu'à 30 élèves et images secrètes sans défilement, écran gardé allumé pendant une séance.
+- Nouvelle disposition : navigation dans la marge rouge, bouton vert toujours en bas à droite, lettres, mots et cases agrandis, tableau de syllabes à places fixes, chemin en rangées de 5.
+- Une consigne interrompue par un autre son ne bloque plus l'activité quand les sons sont des fichiers enregistrés.
+- `npm run parcours:tablette` vérifie toutes les activités sur trois formats horizontaux.
+
+À faire : essai sur de vraies tablettes avec des enfants (dont un gaucher), icônes PNG pour l'installation depuis Chrome.
+
 ## Session 7 — 23 octobre 2026
 
 - Barre d'avancement : elle n'avançait qu'en changeant d'activité. La pastille de l'activité en cours s'allonge maintenant et se remplit à chaque exercice réussi ou passé (chaque syllabe, chaque mot, chaque lettre tracée).

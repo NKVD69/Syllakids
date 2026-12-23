@@ -6,6 +6,8 @@
  */
 const cache = new Map<string, HTMLAudioElement | null>();
 let enCours: HTMLAudioElement | null = null;
+/** Termine l'attente de la lecture en cours quand un autre son la remplace. */
+let interrompre: (() => void) | null = null;
 
 function voixFrancaise(): SpeechSynthesisVoice | undefined {
   const voix = window.speechSynthesis?.getVoices() ?? [];
@@ -15,6 +17,8 @@ function voixFrancaise(): SpeechSynthesisVoice | undefined {
 function arreter() {
   enCours?.pause();
   enCours = null;
+  interrompre?.();
+  interrompre = null;
   window.speechSynthesis?.cancel();
 }
 
@@ -56,6 +60,7 @@ export async function jouer(id: string, options: OptionsLecture): Promise<void> 
     a.currentTime = 0;
     a.playbackRate = voixLente ? 0.85 : 1;
     await new Promise<void>((fin) => {
+      interrompre = fin;
       a.onended = () => fin();
       a.onerror = () => fin();
       a.play().catch(() => fin());

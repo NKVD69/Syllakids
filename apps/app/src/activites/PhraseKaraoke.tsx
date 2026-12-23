@@ -41,7 +41,7 @@ export function PhraseKaraoke({ f, profil, onFini, avancer }: PropsActivite) {
   }
 
   return (
-    <div className="scene">
+    <div className="scene avec-coin">
       <div className="phrase lettres regle" style={{ fontSize: "calc(8.5vmin * var(--echelle-texte, 1))" }}>
         {mots.map((m, k) => (
           <span key={k} style={{ display: "inline-flex", alignItems: "flex-end" }}>
@@ -52,7 +52,7 @@ export function PhraseKaraoke({ f, profil, onFini, avancer }: PropsActivite) {
           </span>
         ))}
       </div>
-      <div className="actions">
+      <div className="actions coin">
         <BoutonRond nom="Écouter la phrase" variante={ecoutee ? undefined : "actif"} onClick={ecouter}><HautParleur /></BoutonRond>
         <BoutonRond
           nom="Phrase suivante"

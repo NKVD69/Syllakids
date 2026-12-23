@@ -18,9 +18,9 @@ export function Presentation({ f, onFini }: PropsActivite) {
   }, [dire, son]);
 
   return (
-    <div className="scene">
-      <span className="lettres regle" style={{ fontSize: "28vmin", color: "var(--bleu)" }} aria-label={`Lettre ${g.g}`}>{g.g}</span>
-      <div className="actions">
+    <div className="scene avec-coin">
+      <span className="lettres regle une-lettre" style={{ color: "var(--bleu)" }} aria-label={`Lettre ${g.g}`}>{g.g}</span>
+      <div className="actions coin">
         <BoutonRond nom="Écouter le son" onClick={async () => { await dire("CON-SON-01", son); setEcoute(true); }}><HautParleur /></BoutonRond>
         <BoutonRond
           nom="Le dire avec moi"
@@ -49,7 +49,7 @@ export function PresentationVoyelles({ f, onFini, avancer }: PropsActivite) {
   }, [dire]);
 
   return (
-    <div className="scene">
+    <div className="scene avec-coin">
       <div className="grille" style={{ gridTemplateColumns: "repeat(3, auto)" }}>
         {syllabes.map((s) => (
           <button
@@ -65,7 +65,7 @@ export function PresentationVoyelles({ f, onFini, avancer }: PropsActivite) {
           >{s.texte}</button>
         ))}
       </div>
-      <BoutonRond nom="Continuer" variante="principal" desactive={ecoutees.size < 5} onClick={onFini}><Fleche /></BoutonRond>
+      <BoutonRond nom="Continuer" variante="principal coin" desactive={ecoutees.size < 5} onClick={onFini}><Fleche /></BoutonRond>
     </div>
   );
 }
