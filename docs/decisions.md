@@ -1,5 +1,21 @@
 # Décisions techniques
 
+## 2026-12-23 — Une mise en page propre à la tablette horizontale
+
+Choix de l'utilisateur. À l'horizontale (au moins 900 × 480 points : la condition est écrite dans `styles.css` et dans `ecran.ts`, à garder identiques), la navigation passe dans la marge du cahier, le bouton vert (classe `coin`) reste toujours en bas à droite et le contenu grandit. Le vertical et le téléphone ne changent pas. L'orientation n'est pas bloquée : Android 16 ignore ce blocage sur tablette.
+
+## 2026-12-23 — Un seul contact écrit à la fois
+
+La paume et le doigt se mélangeaient dans le même trait. `trace/contact.ts` ne suit qu'un contact pour toutes les cases affichées ; une paume posée la première, immobile et plus large, cède la main au doigt. Un appui sans déplacement n'est pas un trait. Les boutons ne répondent pas pendant l'écriture ni 0,3 seconde après. Ces seuils sont à ajuster avec de vrais enfants.
+
+## 2026-12-23 — Une séance interrompue reprend à l'activité en cours, le jour même
+
+La maison et le geste « retour » d'Android demandent une confirmation en deux images. L'activité en cours est notée sur l'appareil seulement (pas dans la progression synchronisée), avec le bilan qu'elle avait à son début. Le lendemain, la séance repart du début, avec ses révisions.
+
+## 2026-12-23 — L'écran reste allumé pendant une séance
+
+Seulement pendant une séance, et tant que l'enfant a touché l'écran depuis moins de 5 minutes.
+
 ## 2026-10-23 — Une ligne de lettres identiques à chaque étape du tracé
 
 Choix de l'utilisateur : chaque étape (observer, repasser, point de départ, sans aide) présente une ligne de lettres identiques au lieu d'une seule grande lettre — 5 en profil 6 ans, 3 en profil 5 ans. Les lettres sont plus petites (toute la ligne tient en largeur) et la séance plus longue, au profit de l'entraînement. Chaque lettre est jugée séparément ; après 3 essais, la case est laissée et l'enfant passe à la suivante.

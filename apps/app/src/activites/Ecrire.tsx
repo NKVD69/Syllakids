@@ -6,6 +6,7 @@ import { Coche, Gomme, Oreille } from "../composants/Icones";
 import { ZoneEcriture, type PoigneeEcriture } from "../composants/ZoneEcriture";
 import { ENCOURAGEMENTS, TRACES, motsDe, syllabesDe } from "../contenu";
 import { consigneProfil, useSyllakids } from "../contexte";
+import { largeurCase, useEcran } from "../ecran";
 import type { Trait } from "../trace/evaluer";
 import { estLaLettre } from "../trace/reconnaitre";
 import { SOUPLESSE } from "../trace/evaluer";
@@ -50,7 +51,7 @@ export function Dictee({ f, profil, onFini, niveau, avancer }: PropsActivite & {
   const debut = useRef(false);
   const item = items[i];
   const n = item?.lettres.length ?? 1;
-  const largeur = Math.round(Math.min(140, (Math.min(window.innerWidth, 1000) - 150) / n - 14));
+  const largeur = largeurCase(useEcran(), n);
   const direItem = (it = item) => (it ? jouer(it.id, { texte: it.texte }) : Promise.resolve());
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export function Dictee({ f, profil, onFini, niveau, avancer }: PropsActivite & {
   }
 
   return (
-    <div className="scene" style={{ gap: 20 }}>
+    <div className="scene avec-coin" style={{ gap: 20 }}>
       <div className="cases-ecriture">
         {item.lettres.map((l, k) => (
           <ZoneEcriture
@@ -126,7 +127,7 @@ export function Dictee({ f, profil, onFini, niveau, avancer }: PropsActivite & {
           />
         ))}
       </div>
-      <div className="actions">
+      <div className="actions coin">
         <BoutonRond nom="Réécouter" onClick={() => void direItem()}><Oreille /></BoutonRond>
         <BoutonRond nom="Tout effacer" onClick={() => { cases.current.forEach((c) => c?.effacer()); setEtats([]); }}><Gomme /></BoutonRond>
         <BoutonRond nom="J'ai fini" variante="principal" onClick={verifier}><Coche /></BoutonRond>
@@ -227,17 +228,17 @@ export function Etiquettes({ f, profil, onFini, niveau, avancer }: PropsActivite
 
   return (
     <div className="scene">
-      <BoutonRond nom="Réécouter" onClick={() => void direItem()}><Oreille /></BoutonRond>
+      <BoutonRond nom="Réécouter" variante="ecouter" onClick={() => void direItem()}><Oreille /></BoutonRond>
       <div className="emplacements">
         {places.map((p, k) => (
           <button key={k} type="button" className={`emplacement ${etats[k] ?? ""}`} onClick={() => retirer(k)} aria-label={p ? `Lettre ${p.l}` : `Place ${k + 1} vide`}>
-            {p && <span className="lettres" style={{ fontSize: "11vmin" }}>{p.l}</span>}
+            {p && <span className="lettres" style={{ fontSize: "calc(11vmin * var(--agrandi, 1))" }}>{p.l}</span>}
           </button>
         ))}
       </div>
       <div className="reserve">
         {reserve.map((t) => (
-          <button key={t.cle} type="button" className="tuile" style={{ fontSize: "10vmin" }} onClick={() => poser(t)} aria-label={`Étiquette ${t.l}`}>{t.l}</button>
+          <button key={t.cle} type="button" className="tuile" style={{ fontSize: "calc(10vmin * var(--agrandi, 1))" }} onClick={() => poser(t)} aria-label={`Étiquette ${t.l}`}>{t.l}</button>
         ))}
       </div>
     </div>

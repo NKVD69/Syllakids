@@ -16,6 +16,7 @@
     "contenu:verifier": "vitest run content",
     "contenu:generer": "tsx scripts/generer-contenu.ts",
     "parcours": "node scripts/parcours-automatique.mjs",
+    "parcours:tablette": "node scripts/parcours-tablette.mjs",
     "serveur:local": "tsx scripts/serveur-local.ts",
     "test:base": "vitest run supabase",
     "parcours:adulte": "node scripts/parcours-adulte.mjs"

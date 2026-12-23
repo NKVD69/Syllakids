@@ -3,6 +3,8 @@ const base = { fill: "none", strokeWidth: 2.4, strokeLinecap: "round" as const, 
 
 export const Maison = (_: P) => (<svg {...base} aria-hidden><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 9.5V20h13V9.5" /><path d="M10 20v-5h4v5" /></svg>);
 export const Oreille = (_: P) => (<svg {...base} aria-hidden><path d="M7 9.5a5.5 5.5 0 1 1 11 0c0 3-2.4 3.9-3.3 6.2-.6 1.7-1.4 3.8-4 3.8A2.9 2.9 0 0 1 7.6 17" /><path d="M10.5 9.8a2 2 0 1 1 4 0c0 1.2-1.1 1.6-1.6 2.6" /></svg>);
+/** « Je n'entends pas » : la barre distingue les deux réponses sans compter sur la couleur. */
+export const OreilleBarree = (_: P) => (<svg {...base} aria-hidden><path d="M7 9.5a5.5 5.5 0 1 1 11 0c0 3-2.4 3.9-3.3 6.2-.6 1.7-1.4 3.8-4 3.8A2.9 2.9 0 0 1 7.6 17" /><path d="M10.5 9.8a2 2 0 1 1 4 0c0 1.2-1.1 1.6-1.6 2.6" /><path d="M3.5 20.5l17-17" /></svg>);
 export const HautParleur = (_: P) => (<svg {...base} aria-hidden><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6" /><path d="M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>);
 export const Fleche = (_: P) => (<svg {...base} aria-hidden><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>);
 export const Coche = (_: P) => (<svg {...base} aria-hidden><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>);

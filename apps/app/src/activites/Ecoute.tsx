@@ -2,7 +2,7 @@ import { contientPhoneme, syllabesAvecPhoneme } from "@syllakids/decodabilite";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jouer, texteDuSon } from "../audio";
 import { BoutonRond } from "../composants/BoutonRond";
-import { Carre, Coche, HautParleur, Oreille, Rond, Triangle } from "../composants/Icones";
+import { Carre, Coche, HautParleur, Oreille, OreilleBarree, Rond, Triangle } from "../composants/Icones";
 import { ENCOURAGEMENTS, MOTS_ORAUX } from "../contenu";
 import { consigneProfil, useSyllakids } from "../contexte";
 import type { ItemMot } from "../types";
@@ -77,10 +77,10 @@ export function JEntends({ f, profil, onFini, avancer }: PropsActivite) {
 
   return (
     <div className="scene">
-      <BoutonRond nom="Réécouter le mot" onClick={() => void direMot(mots[i]!)}><HautParleur /></BoutonRond>
+      <BoutonRond nom="Réécouter le mot" variante="ecouter" onClick={() => void direMot(mots[i]!)}><HautParleur /></BoutonRond>
       <div className="actions" style={{ gap: "10vmin" }}>
         <BoutonRond nom="J'entends le son" variante="oui grand" onClick={() => repondre(true)}><Oreille /></BoutonRond>
-        <BoutonRond nom="Je n'entends pas le son" variante="non grand" onClick={() => repondre(false)}><Oreille /></BoutonRond>
+        <BoutonRond nom="Je n'entends pas le son" variante="non grand" onClick={() => repondre(false)}><OreilleBarree /></BoutonRond>
       </div>
     </div>
   );
@@ -151,7 +151,7 @@ export function OuEstLeSon({ f, profil, onFini, avancer }: PropsActivite) {
 
   return (
     <div className="scene">
-      <BoutonRond nom="Réécouter le mot" onClick={() => void direMot(mot)}><HautParleur /></BoutonRond>
+      <BoutonRond nom="Réécouter le mot" variante="ecouter" onClick={() => void direMot(mot)}><HautParleur /></BoutonRond>
       <div className="cases" role="group" aria-label={`Le mot a ${mot.syllabes.length} morceaux`}>
         {mot.syllabes.map((_, k) => (
           <button
@@ -221,7 +221,7 @@ export function IntrusSonore({ f, profil, onFini, avancer }: PropsActivite) {
   }
 
   return (
-    <div className="scene">
+    <div className="scene avec-coin">
       <div className="cartes">
         {tour.cartes.map((m, k) => {
           const Forme = FORMES[k]!;
@@ -240,7 +240,7 @@ export function IntrusSonore({ f, profil, onFini, avancer }: PropsActivite) {
           );
         })}
       </div>
-      <BoutonRond nom="Valider" variante="principal" desactive={choix === null || entendues.size < 3} onClick={valider}><Coche /></BoutonRond>
+      <BoutonRond nom="Valider" variante="principal coin" desactive={choix === null || entendues.size < 3} onClick={valider}><Coche /></BoutonRond>
     </div>
   );
 }

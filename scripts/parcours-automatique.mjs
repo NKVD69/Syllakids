@@ -1,7 +1,7 @@
 // Parcourt automatiquement une séance dans un navigateur (micro simulé) et prend une capture par activité.
 // Usage : npm run build && npx vite preview (dans apps/app), puis
 //   node scripts/parcours-automatique.mjs U07 0 6ans essai
-// (unité, séances déjà faites, profil, préfixe des captures). Variables : BASE_URL, CHROMIUM_PATH, CAPTURES.
+// (unité, séances déjà faites, profil, préfixe des captures). Variables : LARGEUR, HAUTEUR, BASE_URL, CHROMIUM_PATH, CAPTURES.
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 const out = process.env.CAPTURES ?? "captures";
@@ -19,7 +19,7 @@ const b = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",  "--autoplay-policy=no-user-gesture-required"],
 });
-const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, serviceWorkers: "block", permissions: ["microphone"] });
+const ctx = await b.newContext({ viewport: { width: Number(process.env.LARGEUR ?? 1024), height: Number(process.env.HAUTEUR ?? 768) }, serviceWorkers: "block", permissions: ["microphone"] });
 const p = await ctx.newPage();
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
@@ -89,6 +89,7 @@ while (Date.now() - t0 < Number(process.env.DUREE_MAX ?? 420) * 1000) {
         await p.mouse.up();
       }
     }
+    await p.waitForTimeout(400); // les boutons ne répondent pas juste après un trait
     await clic('[aria-label="J\'ai fini"]');
     await p.waitForTimeout(1500);
   }
